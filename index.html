@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Seleksi Mapel Pilihan SMA - Database Terintegrasi</title>
+    <!-- Bootstrap 5 CSS (Light Theme) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f3f4f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .card-login { max-width: 450px; margin: 80px auto; border: none; box-shadow: 0 10px 25px rgba(0,0,0,0.08); border-radius: 12px; }
+        .card-dashboard { border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.04); border-radius: 10px; background: white; }
+        .sidebar-menu .nav-link { color: #333; border-radius: 6px; margin-bottom: 5px; font-weight: 500; }
+        .sidebar-menu .nav-link.active { background-color: #198754; color: white; }
+        .table-responsive { background: white; border-radius: 8px; }
+        .hidden-layout { display: none !important; }
+        
+        .riasec-block { background-color: #ffffff; border: 1px solid #e5e7eb; border-left: 6px solid #6c757d; border-radius: 8px; padding: 20px; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .block-R { border-left-color: #dc3545; } .block-I { border-left-color: #0d6efd; }
+        .block-A { border-left-color: #6f42c1; } .block-S { border-left-color: #198754; }
+        .block-E { border-left-color: #fd7e14; } .block-C { border-left-color: #495057; }
+        
+        .question-item { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px dashed #e5e7eb; }
+        .question-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        
+        .slider-wrapper { max-width: 500px; padding: 5px 0; }
+        .form-range { height: 8px; border-radius: 5px; background-color: #e5e7eb; }
+        
+        .block-R .form-range::-webkit-slider-thumb { background: #dc3545; }
+        .block-I .form-range::-webkit-slider-thumb { background: #0d6efd; }
+        .block-A .form-range::-webkit-slider-thumb { background: #6f42c1; }
+        .block-S .form-range::-webkit-slider-thumb { background: #198754; }
+        .block-E .form-range::-webkit-slider-thumb { background: #fd7e14; }
+        .block-C .form-range::-webkit-slider-thumb { background: #495057; }
+
+        .scale-labels { font-size: 0.8rem; font-weight: 500; color: #6b7280; display: flex; justify-content: space-between; margin-top: 6px; }
+        .badge-skor { font-size: 0.9rem; padding: 6px 14px; font-weight: bold; border-radius: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        #pasteExcel { font-family: monospace; white-space: pre; font-size: 0.8rem; }
+        .grid-input { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .grid-11 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================== -->
+    <!-- PANEL 1: GERBANG LOGIN                     -->
+    <!-- ========================================== -->
+    <div id="pageLogin" class="container">
+        <div class="card card-login p-4 bg-white">
+            <div class="text-center mb-4">
+                <div class="bg-success text-white d-inline-block p-3 rounded-circle mb-3 shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" class="bi bi-mortarboard-fill" viewBox="0 0 16 16">
+                        <path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.865A1.5 1.5 0 0 0 .5 7v3.883a1.5 1.5 0 0 0 .456 1.06l1.253 1.253a1.5 1.5 0 0 0 1.06.456H12.73a1.5 1.5 0 0 0 1.06-.456l1.253-1.253a1.5 1.5 0 0 0 .456-1.06V7a1.5 1.5 0 0 0-.792-1.318l-5.462-2.548z"/>
+                        <path d="M4.176 9.032a.5.5 0 0 0-.656.327l-.5 1.7a.5.5 0 0 0 .294.605l4.5 1.8a.5.5 0 0 0 .372 0l4.5-1.8a.5.5 0 0 0 .294-.605l-.5-1.7a.5.5 0 0 0-.656-.327L8 10.466z"/>
+                    </svg>
+                </div>
+                <h4 class="fw-bold text-dark mb-1">SIMPEL SMANEBA</h4>
+                <p class="text-muted small mb-0 fw-bold text-uppercase" style="font-size:0.8rem; color:#198754 !important;">Aplikasi Pemilihan Mata Pelajaran Pilihan</p>
+                <p class="text-muted small" style="font-size:0.85rem;">Kelas 10 SMA Negeri Bareng</p>
+            </div>
+            <hr>
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold">Masuk Sebagai</label>
+                <select id="loginRole" class="form-select form-select-lg" onchange="toggleLoginInput()">
+                    <option value="siswa">Siswa (Asesmen Peminatan)</option>
+                    <option value="admin">Admin Kurikulum</option>
+                </select>
+            </div>
+
+            <div class="mb-4" id="boxInputSiswa">
+                <label class="form-label fw-bold">Nomor Induk Siswa (NIS)</label>
+                <input type="number" id="inputNis" class="form-control form-control-lg" placeholder="Masukkan NIS Anda">
+                <div class="form-text text-muted">Contoh NIS untuk simulasi: 4532, 4537, 4545</div>
+            </div>
+
+            <div class="mb-4 hidden-layout" id="boxInputAdmin">
+                <label class="form-label fw-bold">Kode Otorisasi Kurikulum</label>
+                <input type="password" id="inputToken" class="form-control form-control-lg" placeholder="Sandi Panel Admin">
+                <div class="form-text text-muted">Sandi default: <span class="badge bg-secondary">admin123</span></div>
+            </div>
+
+            <button type="button" class="btn btn-success btn-lg w-100" onclick="prosesAutentikasi()">Masuk ke Dashboard</button>
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- PANEL 2: DASHBOARD ADMIN KURIKULUM         -->
+    <!-- ========================================== -->
+    <div id="pageAdmin" class="container-fluid py-4 hidden-layout">
+        <div class="row">
+            <div class="col-md-3 col-lg-2 mb-4">
+                <div class="card p-3 sidebar-menu bg-white shadow-sm h-100">
+                    <h6 class="text-uppercase text-muted small fw-bold px-2 mb-3">Panel Kurikulum</h6>
+                    <nav class="nav flex-column">
+                        <button class="nav-link active btn text-start" id="btnMenuInput" onclick="switchAdminTab('input')">1. Database Siswa</button>
+                        <button class="nav-link btn text-start" id="btnMenuHasil" onclick="switchAdminTab('hasil')">2. Rekap Penempatan</button>
+                    </nav>
+                    <div class="mt-4 px-2">
+                        <button class="btn btn-warning w-100 btn-sm fw-bold text-dark mb-2" onclick="adminResetSemuaPilihan()">⚠ Reset Semua Pilihan</button>
+                    </div>
+                    <hr class="mt-auto">
+                    <button class="btn btn-outline-danger w-100 btn-sm" onclick="logout()">Keluar Sistem</button>
+                </div>
+            </div>
+
+            <div class="col-md-9 col-lg-10">
+                <!-- Sub 1: Input Data -->
+                <div id="subAdminInput" class="row">
+                    <div class="col-lg-5 mb-4">
+                        <div class="card card-dashboard p-0" style="border-left: 4px solid #0d6efd; overflow:hidden;">
+                            <div class="card-header bg-white pb-0 pt-3 border-bottom-0">
+                                <ul class="nav nav-tabs border-bottom-0" id="adminInputTab" role="tablist">
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link active fw-bold" id="manual-tab" data-bs-toggle="tab" data-bs-target="#manual-pane" type="button" role="tab">Input Manual</button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link fw-bold text-success" id="import-tab" data-bs-toggle="tab" data-bs-target="#import-pane" type="button" role="tab">Impor Tambahan</button>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div class="card-body bg-white border-top">
+                                <div class="tab-content" id="adminInputTabContent">
+                                    <!-- TAB MANUAL -->
+                                    <div class="tab-pane fade show active" id="manual-pane" role="tabpanel" tabindex="0">
+                                        <div class="grid-input mb-3">
+                                            <div><label class="form-label small fw-bold">NIS</label><input type="number" id="addNis" class="form-control form-control-sm"></div>
+                                            <div>
+                                                <label class="form-label small fw-bold">Kelas</label>
+                                                <select id="addKelas" class="form-select form-select-sm">
+                                                    <option value="X-1">X-1</option><option value="X-2">X-2</option>
+                                                    <option value="X-3">X-3</option><option value="X-4">X-4</option>
+                                                    <option value="X-5">X-5</option><option value="X-6">X-6</option>
+                                                    <option value="X-7">X-7</option>
+                                                </select>
+                                            </div>
+                                            <div style="grid-column: span 2;"><label class="form-label small fw-bold">Nama Lengkap</label><input type="text" id="addNama" class="form-control form-control-sm"></div>
+                                        </div>
+                                        <div class="alert alert-primary py-2 px-3 small mb-2 border-0"><b>Input 11 Nilai Mata Pelajaran Spesifik</b></div>
+                                        <div class="grid-11 mb-3">
+                                            <div><label class="form-label small mb-0 text-muted">Pend. Agama</label><input type="number" id="vAgama" class="form-control form-control-sm"></div>
+                                            <div><label class="form-label small mb-0 text-muted">Pancasila</label><input type="number" id="vPancasila" class="form-control form-control-sm"></div>
+                                            <div><label class="form-label small mb-0 text-muted">B. Indonesia</label><input type="number" id="vIndo" class="form-control form-control-sm"></div>
+                                            <div><label class="form-label small mb-0 text-muted">B. Inggris</label><input type="number" id="vIng" class="form-control form-control-sm"></div>
+                                            <div><label class="form-label small mb-0 text-muted">Matematika</label><input type="number" id="vMtk" class="form-control form-control-sm"></div>
+                                            <div><label class="form-label small mb-0 text-muted">Penjasorkes</label><input type="number" id="vPenjas" class="form-control form-control-sm"></div>
+                                            <div><label class="form-label small mb-0 text-muted">Seni Budaya</label><input type="number" id="vSeni" class="form-control form-control-sm"></div>
+                                            <div><label class="form-label small mb-0 text-muted">Informatika</label><input type="number" id="vInfo" class="form-control form-control-sm"></div>
+                                            <div><label class="form-label small mb-0 text-muted">Bahasa Jawa</label><input type="number" id="vJawa" class="form-control form-control-sm"></div>
+                                            <div><label class="form-label small mb-0 text-primary fw-bold">IPA</label><input type="number" id="vIpa" class="form-control form-control-sm"></div>
+                                            <div><label class="form-label small mb-0 text-primary fw-bold">IPS</label><input type="number" id="vIps" class="form-control form-control-sm"></div>
+                                        </div>
+                                        <button type="button" class="btn btn-primary w-100" onclick="adminTambahSiswa()">Simpan ke Master Data</button>
+                                    </div>
+
+                                    <!-- TAB IMPOR MASSAL EXCEL -->
+                                    <div class="tab-pane fade" id="import-pane" role="tabpanel" tabindex="0">
+                                        <div class="alert alert-success border-success small mb-3">
+                                            <b>Cara Impor Susulan:</b> Pastikan urutan 14 Kolom Excel Anda seperti ini: <br>
+                                            <code class="text-dark bg-white px-1">NIS | Nama | Kelas | Agama | Pancasila | B.Indo | B.Inggris | MTK | Penjas | Seni | Info | B.Jawa | IPA | IPS</code>
+                                        </div>
+                                        <div class="mb-3">
+                                            <textarea id="pasteExcel" class="form-control bg-light" rows="10" placeholder="Paste data Excel Anda di sini..."></textarea>
+                                        </div>
+                                        <button type="button" class="btn btn-success w-100 fw-bold" onclick="adminImportExcel()">Proses Impor Data</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Master Data -->
+                    <div class="col-lg-7 mb-4">
+                        <div class="card card-dashboard p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="text-dark fw-bold mb-0">Database Master (Terintegrasi 11 Mapel)</h5>
+                                <span class="badge bg-primary" id="lblJumlahSiswa">0 Siswa Terdaftar</span>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle" style="font-size:0.85rem;">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>NIS</th>
+                                            <th>Nama Siswa</th>
+                                            <th>Kelas</th>
+                                            <th>Rata Umum</th>
+                                            <th>Percobaan Edit</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabelMasterAdmin"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub 2: Hasil & Perangkingan Berantai -->
+                <div id="subAdminHasil" class="row hidden-layout">
+                    <div class="col-md-3 mb-4">
+                        <div class="card card-dashboard p-4">
+                            <h5 class="text-dark fw-bold mb-3">Sisa Kursi</h5>
+                            <ul class="list-group" id="adminListKuota" style="font-size:0.9rem;"></ul>
+                        </div>
+                    </div>
+                    <div class="col-md-9 mb-4">
+                        <div class="card card-dashboard p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="text-dark fw-bold mb-0">Hasil Penempatan Cascade Dinamis</h5>
+                                <span class="badge bg-primary">40% Prasyarat + 40% Rata Umum + 20% Minat</span>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped align-middle" style="font-size:0.85rem;">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>NIS</th>
+                                            <th>Nama Siswa (Kelas)</th>
+                                            <th>Pil 1 (SAK 1)</th>
+                                            <th>Pil 2 (SAK 2)</th>
+                                            <th>Pil 3 (SAK 3)</th>
+                                            <th>Keputusan Final</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminTabelHasil"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- PANEL 3: DASHBOARD PORTAL SISWA            -->
+    <!-- ========================================== -->
+    <div id="pageSiswa" class="container py-4 hidden-layout">
+        <!-- Header Info Siswa -->
+        <div class="card card-dashboard p-4 mb-4" style="border-left: 4px solid #198754;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <span class="text-muted small">Peserta Seleksi Terverifikasi:</span>
+                    <h3 class="text-dark fw-bold mb-0" id="lblNamaSiswa">-</h3>
+                    <span class="badge bg-light text-success border border-success mt-1 me-2">Kelas: <b id="lblKelasSiswa">-</b></span>
+                    <span class="badge bg-light text-success border border-success mt-1 me-2">Rata-rata 11 Mapel Anda: <b id="lblRaporSiswa">0</b></span>
+                    <span class="badge bg-dark text-white mt-1" id="lblSisaEdit">Sisa Kuota Edit: 3x</span>
+                </div>
+                <button class="btn btn-sm btn-outline-danger mt-2 mt-md-0" onclick="logout()">Keluar Akun</button>
+            </div>
+        </div>
+
+        <!-- Tampilan Nilai Kompetensi Rata-rata Prasyarat per Paket -->
+        <div class="card card-dashboard p-3 mb-4 border border-primary shadow-sm" style="background: #edf2f9;">
+            <h6 class="fw-bold text-primary mb-2">📊 Nilai Rata-rata Prasyarat Rumpun Paket Anda:</h6>
+            <div class="row text-center row-cols-2 row-cols-sm-6 g-2" style="font-size:0.8rem;">
+                <div class="col"><div class="p-2 bg-white rounded border"><b>Paket 1:</b> <span id="prasyaratP1" class="fw-bold text-dark">-</span></div></div>
+                <div class="col"><div class="p-2 bg-white rounded border"><b>Paket 2:</b> <span id="prasyaratP2" class="fw-bold text-dark">-</span></div></div>
+                <div class="col"><div class="p-2 bg-white rounded border"><b>Paket 3:</b> <span id="prasyaratP3" class="fw-bold text-dark">-</span></div></div>
+                <div class="col"><div class="p-2 bg-white rounded border"><b>Paket 4:</b> <span id="prasyaratP4" class="fw-bold text-dark">-</span></div></div>
+                <div class="col"><div class="p-2 bg-white rounded border"><b>Paket 5:</b> <span id="prasyaratP5" class="fw-bold text-dark">-</span></div></div>
+                <div class="col"><div class="p-2 bg-white rounded border"><b>Paket 6:</b> <span id="prasyaratP6" class="fw-bold text-dark">-</span></div></div>
+            </div>
+        </div>
+
+        <!-- Tampilan Status Pemilihan Sementara Aktif & Pemenuhan Kuota Real-time Masing-Masing Paket -->
+        <div id="boxStatusPemilihanSiswa" class="alert alert-success border-success hidden-layout mb-4 shadow-sm">
+            <h6 class="fw-bold mb-2">📢 Status Pendaftaran Aktif Anda Saat Ini:</h6>
+            <div class="small mb-2">
+                Pilihan 1: <b id="statusP1">-</b> | 
+                Pilihan 2: <b id="statusP2">-</b> | 
+                Pilihan 3: <b id="statusP3">-</b>
+            </div>
+            
+            <div class="p-2 bg-white rounded border border-success mb-3">
+                📍 <b>Posisi Penerimaan Sementara Anda:</b> <span id="statusDiterimaSiswa" class="badge bg-success fs-6">-</span>
+            </div>
+
+            <!-- Hasil Sementara Pemenuhan Kuota Real-time Seluruh Paket -->
+            <div class="bg-light p-3 rounded border border-secondary mt-2 text-dark">
+                <h6 class="fw-bold small mb-2">📊 Hasil Sementara Pemenuhan Kuota Masing-masing Paket:</h6>
+                <div id="containerKuotaSiswaRealtime" class="small">
+                    <!-- Bar Grafik Di-render Via JS -->
+                </div>
+            </div>
+            <div class="text-muted xsmall mt-2" style="font-size: 0.75rem;">*Data di atas bersifat dinamis berdasarkan perangkingan berkala Kurikulum SMANEBA.</div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-center bg-white p-2 rounded shadow-sm">
+                    <button class="btn btn-success me-2 fw-bold" id="indicatorTahap1" onclick="navigasiSiswaKeTahap(1)">Bagian 1: Level Soal (Tes RIASEC)</button>
+                    <button class="btn btn-outline-secondary fw-bold" id="indicatorTahap2" onclick="navigasiSiswaKeTahap(2)">Bagian 2: Urutan Prioritas Paket</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAHAP 1: KUESIONER RIASEC (30 SOAL) -->
+        <div id="siswaTahap1">
+            <div class="card card-dashboard p-4 mb-4">
+                <div class="alert alert-warning mb-4">
+                    <b>Petunjuk Pengisian Level Soal:</b> Geser bar penilaian di bawah ini ke arah kanan dari rentang <b>1 s.d 5</b> sesuai dengan tingkat kecenderungan minat Anda.
+                </div>
+                <hr>
+                <form id="formRiasec30Soal">
+                    
+                    <!-- REALISTIC -->
+                    <div class="riasec-block block-R">
+                        <h5 class="text-danger fw-bold mb-4">🛠 Kelompok Praktikal & Fisik (Realistic)</h5>
+                        <div class="question-item"><label class="form-label fw-bold">1. Saya suka merakit komponen atau memperbaiki perangkat elektronik.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="r_q1" oninput="updateRangeLabel('r_q1_lbl', this.value, 'bg-danger')"><div class="scale-labels"><span>1</span><span class="badge bg-danger badge-skor" id="r_q1_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">2. Saya senang melakukan kegiatan fisik luar ruangan.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="r_q2" oninput="updateRangeLabel('r_q2_lbl', this.value, 'bg-danger')"><div class="scale-labels"><span>1</span><span class="badge bg-danger badge-skor" id="r_q2_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">3. Saya tertarik mempelajari cara kerja mesin dan motor.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="r_q3" oninput="updateRangeLabel('r_q3_lbl', this.value, 'bg-danger')"><div class="scale-labels"><span>1</span><span class="badge bg-danger badge-skor" id="r_q3_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">4. Saya lebih suka membuat karya nyata daripada teori abstrak.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="r_q4" oninput="updateRangeLabel('r_q4_lbl', this.value, 'bg-danger')"><div class="scale-labels"><span>1</span><span class="badge bg-danger badge-skor" id="r_q4_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">5. Saya nyaman bekerja dengan alat ukur teknis.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="r_q5" oninput="updateRangeLabel('r_q5_lbl', this.value, 'bg-danger')"><div class="scale-labels"><span>1</span><span class="badge bg-danger badge-skor" id="r_q5_lbl">Skor: 1</span><span>5</span></div></div></div>
+                    </div>
+
+                    <!-- INVESTIGATIVE -->
+                    <div class="riasec-block block-I">
+                        <h5 class="text-primary fw-bold mb-4">🔬 Kelompok Eksperimen & Analisis (Investigative)</h5>
+                        <div class="question-item"><label class="form-label fw-bold">1. Saya senang memecahkan rumus matematika atau logika.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="i_q1" oninput="updateRangeLabel('i_q1_lbl', this.value, 'bg-primary')"><div class="scale-labels"><span>1</span><span class="badge bg-primary badge-skor" id="i_q1_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">2. Saya tertarik melakukan eksperimen laboratorium.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="i_q2" oninput="updateRangeLabel('i_q2_lbl', this.value, 'bg-primary')"><div class="scale-labels"><span>1</span><span class="badge bg-primary badge-skor" id="i_q2_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">3. Saya suka mencari alasan ilmiah di balik fenomena alam.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="i_q3" oninput="updateRangeLabel('i_q3_lbl', this.value, 'bg-primary')"><div class="scale-labels"><span>1</span><span class="badge bg-primary badge-skor" id="i_q3_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">4. Saya senang membaca berita perkembangan teknologi.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="i_q4" oninput="updateRangeLabel('i_q4_lbl', this.value, 'bg-primary')"><div class="scale-labels"><span>1</span><span class="badge bg-primary badge-skor" id="i_q4_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">5. Saya menganalisis data untuk menarik kesimpulan objektif.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="i_q5" oninput="updateRangeLabel('i_q5_lbl', this.value, 'bg-primary')"><div class="scale-labels"><span>1</span><span class="badge bg-primary badge-skor" id="i_q5_lbl">Skor: 1</span><span>5</span></div></div></div>
+                    </div>
+
+                    <!-- ARTISTIC -->
+                    <div class="riasec-block block-A">
+                        <h5 class="fw-bold mb-4" style="color: #6f42c1;">🎨 Kelompok Kreativitas & Seni (Artistic)</h5>
+                        <div class="question-item"><label class="form-label fw-bold">1. Saya suka mendesain sketsa atau grafis digital.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="a_q1" oninput="updateRangeLabel('a_q1_lbl', this.value, 'bg-purple')"><div class="scale-labels"><span>1</span><span class="badge badge-skor text-white" style="background-color: #6f42c1;" id="a_q1_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">2. Saya mengekspresikan diri melalui musik, drama, atau karya sastra.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="a_q2" oninput="updateRangeLabel('a_q2_lbl', this.value, 'bg-purple')"><div class="scale-labels"><span>1</span><span class="badge badge-skor text-white" style="background-color: #6f42c1;" id="a_q2_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">3. Saya tidak suka pekerjaan kaku dengan aturan konvensional.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="a_q3" oninput="updateRangeLabel('a_q3_lbl', this.value, 'bg-purple')"><div class="scale-labels"><span>1</span><span class="badge badge-skor text-white" style="background-color: #6f42c1;" id="a_q3_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">4. Saya sering memikirkan ide baru yang orisinal.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="a_q4" oninput="updateRangeLabel('a_q4_lbl', this.value, 'bg-purple')"><div class="scale-labels"><span>1</span><span class="badge badge-skor text-white" style="background-color: #6f42c1;" id="a_q4_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">5. Saya menikmati kebebasan berkreasi mengerjakan tugas.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="a_q5" oninput="updateRangeLabel('a_q5_lbl', this.value, 'bg-purple')"><div class="scale-labels"><span>1</span><span class="badge badge-skor text-white" style="background-color: #6f42c1;" id="a_q5_lbl">Skor: 1</span><span>5</span></div></div></div>
+                    </div>
+
+                    <!-- SOCIAL -->
+                    <div class="riasec-block block-S">
+                        <h5 class="text-success fw-bold mb-4">🤝 Kelompok Pelayanan & Sosial (Social)</h5>
+                        <div class="question-item"><label class="form-label fw-bold">1. Saya merasa senang jika bisa mengajari atau menjelaskan pelajaran ke teman.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="s_q1" oninput="updateRangeLabel('s_q1_lbl', this.value, 'bg-success')"><div class="scale-labels"><span>1</span><span class="badge bg-success badge-skor" id="s_q1_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">2. Saya tertarik topik psikologi dan sosiologi kemanusiaan.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="s_q2" oninput="updateRangeLabel('s_q2_lbl', this.value, 'bg-success')"><div class="scale-labels"><span>1</span><span class="badge bg-success badge-skor" id="s_q2_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">3. Saya aktif dalam kepanitiaan bakti sosial.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="s_q3" oninput="updateRangeLabel('s_q3_lbl', this.value, 'bg-success')"><div class="scale-labels"><span>1</span><span class="badge bg-success badge-skor" id="s_q3_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">4. Saya suka menjadi tempat curhat dan membantu mencari solusi.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="s_q4" oninput="updateRangeLabel('s_q4_lbl', this.value, 'bg-success')"><div class="scale-labels"><span>1</span><span class="badge bg-success badge-skor" id="s_q4_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">5. Kerja kelompok lebih menyenangkan dibanding kerja mandiri.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="s_q5" oninput="updateRangeLabel('s_q5_lbl', this.value, 'bg-success')"><div class="scale-labels"><span>1</span><span class="badge bg-success badge-skor" id="s_q5_lbl">Skor: 1</span><span>5</span></div></div></div>
+                    </div>
+
+                    <!-- ENTERPRISING -->
+                    <div class="riasec-block block-E">
+                        <h5 class="text-warning fw-bold mb-4">📣 Kelompok Kepemimpinan & Pengaruh (Enterprising)</h5>
+                        <div class="question-item"><label class="form-label fw-bold">1. Saya berinisiatif menjadi ketua kelompok.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="e_q1" oninput="updateRangeLabel('e_q1_lbl', this.value, 'bg-warning text-dark')"><div class="scale-labels"><span>1</span><span class="badge bg-warning text-dark badge-skor" id="e_q1_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">2. Saya memiliki bakat atau ketertarikan untuk berjualan atau berbisnis.</label><div class="slider-wrapper"><input type="range" class="range" min="1" max="5" value="1" id="e_q2" oninput="updateRangeLabel('e_q2_lbl', this.value, 'bg-warning text-dark')"><div class="scale-labels"><span>1</span><span class="badge bg-warning text-dark badge-skor" id="e_q2_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">3. Saya merasa tertantang meyakinkan orang lain saat debat.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="e_q3" oninput="updateRangeLabel('e_q3_lbl', this.value, 'bg-warning text-dark')"><div class="scale-labels"><span>1</span><span class="badge bg-warning text-dark badge-skor" id="e_q3_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">4. Saya senang merencanakan strategi untuk memenangkan kompetisi kelompok.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="e_q4" oninput="updateRangeLabel('e_q4_lbl', this.value, 'bg-warning text-dark')"><div class="scale-labels"><span>1</span><span class="badge bg-warning text-dark badge-skor" id="e_q4_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">5. Saya berani mengambil keputusan penting beserta risikonya.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="e_q5" oninput="updateRangeLabel('e_q5_lbl', this.value, 'bg-warning text-dark')"><div class="scale-labels"><span>1</span><span class="badge bg-warning text-dark badge-skor" id="e_q5_lbl">Skor: 1</span><span>5</span></div></div></div>
+                    </div>
+
+                    <!-- CONVENTIONAL -->
+                    <div class="riasec-block block-C">
+                        <h5 class="text-secondary fw-bold mb-4">🗂 Kelompok Kerapian Data & Administrasi (Conventional)</h5>
+                        <div class="question-item"><label class="form-label fw-bold">1. Saya senang menyusun jadwal dan checklist tugas secara rapi.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="c_q1" oninput="updateRangeLabel('c_q1_lbl', this.value, 'bg-secondary')"><div class="scale-labels"><span>1</span><span class="badge bg-secondary badge-skor" id="c_q1_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">2. Saya suka mengolah tabel angka atau pembukuan keuangan.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="c_q2" oninput="updateRangeLabel('c_q2_lbl', this.value, 'bg-secondary')"><div class="scale-labels"><span>1</span><span class="badge bg-secondary badge-skor" id="c_q2_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">3. Saya nyaman bekerja mengikuti SOP tertulis yang pasti.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="c_q3" oninput="updateRangeLabel('c_q3_lbl', this.value, 'bg-secondary')"><div class="scale-labels"><span>1</span><span class="badge bg-secondary badge-skor" id="c_q3_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">4. Saya teliti dalam memeriksa detail kesalahan penulisan.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="c_q4" oninput="updateRangeLabel('c_q4_lbl', this.value, 'bg-secondary')"><div class="scale-labels"><span>1</span><span class="badge bg-secondary badge-skor" id="c_q4_lbl">Skor: 1</span><span>5</span></div></div></div>
+                        <div class="question-item"><label class="form-label fw-bold">5. Saya memilih menata arsip data terstruktur dibanding membuat konsep baru.</label><div class="slider-wrapper"><input type="range" class="form-range" min="1" max="5" value="1" id="c_q5" oninput="updateRangeLabel('c_q5_lbl', this.value, 'bg-secondary')"><div class="scale-labels"><span>1</span><span class="badge bg-secondary badge-skor" id="c_q5_lbl">Skor: 1</span><span>5</span></div></div></div>
+                    </div>
+
+                </form>
+                <button type="button" class="btn btn-primary btn-lg w-100" onclick="prosesAnalisisGabungan()">Lanjut ke Penentuan Urutan Paket</button>
+            </div>
+        </div>
+
+        <!-- TAHAP 2: 3 TINGKAT PRIORITAS -->
+        <div id="siswaTahap2" class="row hidden-layout">
+            <div class="col-md-8 mb-4">
+                <div class="card card-dashboard p-4">
+                    <h5 class="text-success fw-bold mb-2">Penentuan Urutan Prioritas Paket Mata Pelajaran</h5>
+                    <p class="text-muted small">Tentukan 3 paket berbeda sesuai urutan prioritas Anda.</p>
+                    <hr>
+                    
+                    <div class="alert alert-info border-primary shadow-sm" role="alert">
+                        ✨ <b>Rekomendasi Cerdas:</b> Bakat dominan Anda adalah <span id="txtDominanSiswa" class="fw-bold text-primary">-</span>. Sistem menyarankan Anda menempatkan 
+                        <span id="txtSaranPaket" class="badge bg-primary px-2 py-1 mx-1">-</span> pada Prioritas Pertama.
+                    </div>
+
+                    <!-- Tampilan Nilai SAK Transparan Akun Siswa -->
+                    <div class="alert alert-light border border-secondary mb-3 small p-2 text-dark bg-light">
+                        💡 <b>Nilai SAK Prediksi Anda:</b><br>
+                        <div class="row text-center mt-1 g-1" style="font-size:0.8rem;">
+                            <div class="col-4">P1: <span id="lblSiswaSak1" class="fw-bold text-primary">0</span></div>
+                            <div class="col-4">P2: <span id="lblSiswaSak2" class="fw-bold text-primary">0</span></div>
+                            <div class="col-4">P3: <span id="lblSiswaSak3" class="fw-bold text-primary">0</span></div>
+                            <div class="col-4">P4: <span id="lblSiswaSak4" class="fw-bold text-primary">0</span></div>
+                            <div class="col-4">P5: <span id="lblSiswaSak5" class="fw-bold text-primary">0</span></div>
+                            <div class="col-4">P6: <span id="lblSiswaSak6" class="fw-bold text-primary">0</span></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-danger">Pilihan 1 (Prioritas Utama):</label>
+                        <select id="siswaPilihan1" class="form-select form-select-lg border-danger">
+                            <option value="Paket 1">Paket 1 - Matematika Tingkat Lanjut, Fisika, Kimia, Biologi, PKWU</option>
+                            <option value="Paket 2">Paket 2 - Fisika, Kimia, Biologi, Bhs Jepang, PKWU</option>
+                            <option value="Paket 3">Paket 3 - Sosiologi, Ekonomi, Geografi, Informatika, PKWU</option>
+                            <option value="Paket 4">Paket 4 - Fisika, Kimia, Sosiologi, Ekonomi, PKWU</option>
+                            <option value="Paket 5">Paket 5 - Sosiologi, Ekonomi, Informatika, Bhs Jepang, PKWU</option>
+                            <option value="Paket 6">Paket 6 - Matematika Tingkat Lanjut, Fisika, Informatika, Bhs. Jepang, PKWU</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-dark">Pilihan 2 (Alternatif Kedua):</label>
+                        <select id="siswaPilihan2" class="form-select border-dark">
+                            <option value="" disabled selected>-- Pilih Alternatif 2 --</option>
+                            <option value="Paket 1">Paket 1 - Matematika Tingkat Lanjut, Fisika, Kimia, Biologi, PKWU</option>
+                            <option value="Paket 2">Paket 2 - Fisika, Kimia, Biologi, Bhs Jepang, PKWU</option>
+                            <option value="Paket 3">Paket 3 - Sosiologi, Ekonomi, Geografi, Informatika, PKWU</option>
+                            <option value="Paket 4">Paket 4 - Fisika, Kimia, Sosiologi, Ekonomi, PKWU</option>
+                            <option value="Paket 5">Paket 5 - Sosiologi, Ekonomi, Informatika, Bhs Jepang, PKWU</option>
+                            <option value="Paket 6">Paket 6 - Matematika Tingkat Lanjut, Fisika, Informatika, Bhs. Jepang, PKWU</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-muted">Pilihan 3 (Alternatif Ketiga):</label>
+                        <select id="siswaPilihan3" class="form-select border-secondary">
+                            <option value="" disabled selected>-- Pilih Alternatif 3 --</option>
+                            <option value="Paket 1">Paket 1 - Matematika Tingkat Lanjut, Fisika, Kimia, Biologi, PKWU</option>
+                            <option value="Paket 2">Paket 2 - Fisika, Kimia, Biologi, Bhs Jepang, PKWU</option>
+                            <option value="Paket 3">Paket 3 - Sosiologi, Ekonomi, Geografi, Informatika, PKWU</option>
+                            <option value="Paket 4">Paket 4 - Fisika, Kimia, Sosiologi, Ekonomi, PKWU</option>
+                            <option value="Paket 5">Paket 5 - Sosiologi, Ekonomi, Informatika, Bhs Jepang, PKWU</option>
+                            <option value="Paket 6">Paket 6 - Matematika Tingkat Lanjut, Fisika, Informatika, Bhs. Jepang, PKWU</option>
+                        </select>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary" onclick="kembaliKeTahap1()">Kembali</button>
+                        <button type="button" class="btn btn-success btn-lg px-4" id="btnKirimSiswa" onclick="siswaKirimPilihanFinal()">Kunci & Kirim Data</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-4">
+                <div class="card card-dashboard p-4">
+                    <h5 class="text-dark fw-bold mb-3">Kapasitas Kelas Resmi</h5>
+                    <ul class="list-group" id="siswaListKuota"></ul>
+                    <div class="alert alert-light border mt-3 small text-muted">
+                        Penting: Algoritma SAK Anda akan <b>berubah dinamis</b> di tiap Pilihan tergantung dari gabungan 40% Rata Umum dan 40% Nilai Mata Pelajaran Prasyarat spesifik paket tersebut.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Script Logika Inti & Inject Database 117 Siswa -->
+    <script>
+        // STRING DATA RIIL (INJECTED BY SYSTEM)
+        const rawDataString = `4532	ABDUR ROHIM	X - 1	85	84	82	85	86	86	88	84	83	82	84
+4537	AIRA RAHMANDA ISTIQOMAH	X - 1	91	83	93	85	86	86	86	91	90	91	89
+4545	ALMAIRA NUR ZAHWA	X - 1	85	83	83	84	86	86	83	86	87	84	85
+4552	AMIRA MAKAILA RASYDAH	X - 1	88	83	89	85	83	85	86	84	85	91	88
+4559	ANGGELICA AYU NABILA	X - 1	87	86	87	89	83	91	86	84	87	87	88
+4575	CAROLINE AURELI ANANTIFA	X - 1	88	83	84	90	89	91	86	86	85	85	87
+4582	CLARA AIWA RAMADHANI	X - 1	85	84	90	85	91	85	91	83	82	84	88
+4584	DAVA PRATAMA ARDIANSYAH PUTRA	X - 1	85	83	84	85	83	86	83	88	83	85	86
+4594	EKA NUR FADILAH	X - 1	88	84	84	85	83	85	83	84	87	85	86
+4602	FARAH FAUZIA FERNANDA	X - 1	88	91	94	85	84	91	85	84	83	85	90
+4610	FIRZA FARA SYAMSUDIN	X - 1	92	83	91	90	83	91	91	84	86	85	88
+4618	HAYDAR AHMAD HAKAM AL ADLY	X - 1	92	86	94	92	91	84	86	91	88	88	89
+4619	HELEN AURA AZZAHRA	X - 1	92	86	92	90	91	91	85	91	86	89	89
+4629	IZA MAERANI CHOIRUN NIDHA	X - 1	91	86	87	85	83	85	86	83	84	85	87
+4637	KAYRA ANINDYTA TRIOKTAVIYANI	X - 1	85	83	86	85	84	85	86	84	82	86	86
+4642	KRISNA FAHMI HIJRIYAN	X - 1	85	86	86	90	86	91	86	83	89	87	88
+4646	LAURA DESITA	X - 1	85	86	91	85	83	90	86	84	87	86	87
+4654	MARETA PUTRI ANDRIANI	X - 1	88	86	87	85	83	91	85	83	89	84	87
+4661	MERTHA DINI MUTIANTO	X - 1	85	84	86	85	86	86	88	87	86	87	88
+4667	MOHAMAD AFKAR HAIKAL	X - 1	85	84	84	85	87	88	87	87	84	85	86
+4675	MUHAMMAD DIAZ SAPUTRA	X - 1	88	83	92	88	83	91	91	83	86	87	89
+4695	NATASYA APRILIA PUTRI	X - 1	85	86	82	85	84	89	87	85	85	84	85
+4702	NOVAL ADI FERDIANSYAH	X - 1	85	84	84	85	85	88	87	84	85	84	86
+4703	NOVALIA ZAHRA	X - 1	92	83	85	90	83	90	85	87	87	87	90
+4713	PUTRI HANESTY NOVITA DEWI	X - 1	88	83	83	85	83	90	86	89	85	84	87
+4719	RAFFAEL ALIKA DHARMA PUTRA	X - 1	88	86	85	87	88	91	86	84	85	86	88
+4729	REYNER JECONIAH RIDDICK UTOMO	X - 1	85	87	88	91	85	87	86	87	83	86	85
+4731	RIKA SAHANA SEJATI	X - 1	87	83	85	91	83	84	85	86	91	84	86
+4740	SAGITA SARI SUPRATMANTO	X - 1	90	86	88	90	89	86	86	83	86	87	87
+4749	SHAFARANIE AZZAHRA	X - 1	92	84	85	86	91	87	91	84	85	86	87
+4756	SYANINDIA ANISA DEVI	X - 1	89	83	85	85	85	85	85	83	88	85	85
+4761	VALIANT ARYA MAULANA	X - 1	93	83	91	85	83	85	87	84	91	84	87
+4766	VIOLA KARTIKA DEWI	X - 1	86	91	91	89	91	85	85	91	92	86	89
+4775	ZANI LAYLATUL EKA RAHMA NINGTYAS	X - 1	87	91	90	91	83	84	86	88	91	85	88
+4534	ACHMAD ISROFIL AMAR	X - 2	85	84	82	83	83	84	84	83	83	81	84
+4538	AISYAH RAHMADILLA	X - 2	91	84	91	91	90	84	91	85	91	86	90
+4546	ALMEIRA EDRYA RIZKYTA SUPIT	X - 2	91	88	91	91	89	91	86	91	91	89	88
+4553	AN NISA NABILA PUTRI	X - 2	88	86	87	87	84	86	87	88	83	86	87
+4561	ANNISA FIRNANDA	X - 2	87	88	87	87	84	89	83	85	88	86	88
+4566	AZIZAH RIZKA KHOIRUN NISAK	X - 2	93	87	89	88	85	90	87	87	87	85	89
+4576	CARYSSA EKA VIOLINA	X - 2	92	87	88	88	84	91	85	88	91	88	90
+4583	DANELLA LOVEINA ZANETTA AL HADIE	X - 2	92	84	84	89	86	91	83	85	86	86	87
+4589	DIKA PUTRA RAMADHANI	X - 2	85	84	84	83	83	91	85	84	83	82	86
+4595	ELISA DWI ZALFA	X - 2	88	91	87	87	87	88	86	88	92	85	88
+4604	FEBI MAULIDA WULANDARI	X - 2	88	85	84	85	83	90	91	83	88	85	86
+4611	FISAFATUL LADYNIMAS ARRILIYA	X - 2	85	83	88	85	83	88	86	83	88	84	87
+4620	HELMY ANDY PERDANA	X - 2	85	85	94	87	86	91	83	87	89	87	91
+4621	HESTI ASTIA YUDIANA	X - 2	85	86	87	84	89	87	86	84	84	85	89
+4630	IZZANA ZAKHWA ALTOFUNNISA	X - 2	88	84	90	85	83	87	86	84	85	85	87
+4638	KEYZA PUTRI ALEINA	X - 2	91	84	93	91	91	91	87	88	91	88	90
+4647	LIDYA INSETYANINGATI	X - 2	88	86	92	88	90	87	89	88	85	87	88
+4650	MAHLIGA ANTONIO VALENSIA	X - 2	85	84	84	83	87	88	83	84	82	84	85
+4655	MARISA JULIANTI	X - 2	91	92	94	85	85	86	87	90	91	89	89
+4668	MOHAMAD ILHAM ARIF	X - 2	92	91	93	90	91	93	86	89	89	91	90
+4669	MUFIDAH	X - 2	88	84	87	83	85	87	88	84	88	85	85
+4676	MUHAMMAD EKO ADI FAHRI	X - 2	89	84	88	90	91	87	86	85	88	86	86
+4688	NAFIA ANDRIANI	X - 2	85	84	86	85	85	88	83	83	87	84	85
+4689	NAJWA AYUWANDA KHOLIFAH	X - 2	88	84	85	85	86	91	83	84	83	85	86
+4696	NATASYA EKA APRIA JAYA F	X - 2	85	86	91	85	83	85	86	84	87	86	88
+4704	NOVAN ANDREAS AZWA AGATA	X - 2	87	86	85	85	83	87	85	91	85	85	85
+4705	NUR INDAH ANGGRAINI	X - 2	91	83	84	85	83	87	86	87	86	84	86
+4714	PUTRI JUNITA AMELIA	X - 2	87	84	85	83	83	88	83	83	85	85	85
+4720	RAFLI EKA ANJASMARA	X - 2	88	83	84	83	87	91	86	86	85	84	85
+4730	RIDHO AMIN ATALLAH	X - 2	85	83	82	91	87	91	83	84	82	86	85
+4732	RIMA WARKA WAROHMAH	X - 2	89	86	90	85	91	91	87	91	91	87	87
+4741	SAHLA RISKIA RAYA SETIAWAN	X - 2	85	84	88	85	84	86	86	89	89	89	88
+4750	SILFIANA FATMA ISMA PUTRI	X - 2	88	84	88	85	83	89	83	83	87	86	86
+4757	SYARIFATUZ ZAHRA	X - 2	91	83	89	88	83	89	86	85	86	85	85
+4764	VERGI ARVIAN DWI SAPUTRA JAYA	X - 2	85	85	87	87	84	87	86	83	83	84	85
+4767	WAHYUNI SRI WULANDARI	X - 2	88	88	89	89	83	89	91	83	86	85	86
+4539	AJENG DWI AGUSTINA	X - 3	85	86	87	85	84	91	86	83	92	86	86
+4540	AKHMAD ROSYID FADHIL IBROHIM	X - 3	89	85	83	88	83	85	86	83	86	85	88
+4547	ALMIRA VIKA ZAGITA	X - 3	85	84	91	85	83	91	89	89	86	86	86
+4554	ANANDA LILIK OKINAWA	X - 3	87	84	84	85	83	85	85	91	83	85	89
+4562	ARINDA SILVIYANI	X - 3	89	87	93	91	85	86	87	86	87	85	88
+4567	AZZARAH DEWI CAHAYANI	X - 3	88	86	91	90	83	86	85	91	91	88	90
+4577	CHAYLLA AINI TASNIM	X - 3	89	84	88	85	85	85	86	92	86	86	88
+4585	DENNIS CICILA	X - 3	91	87	89	86	86	85	88	87	89	85	88
+4590	DIMAS BAGUS SETIAWAN	X - 3	85	84	84	85	86	85	86	83	84	84	86
+4596	ELVIRA KHOIRINNISA RAMADHANI	X - 3	92	83	91	85	91	86	83	83	88	87	89
+4605	FELISA LOVIKA WICAKSONO	X - 3	88	84	89	88	86	86	91	89	87	87	88
+4612	GALUH TRI ANDINI	X - 3	85	91	89	85	86	86	86	83	87	86	86
+4613	GATRI ALILA FEBRI	X - 3	89	84	83	85	83	86	91	83	86	87	85
+4622	HILAL FATAHILAH KAMALUDDIN	X - 3	85	83	82	83	91	87	85	83	82	86	84
+4632	JELITA PUSPA ANGGRAENI	X - 3	90	88	89	88	87	85	85	83	91	88	87
+4640	KIRANA LARASATY RAYAYU	X - 3	88	88	84	89	84	86	88	87	91	87	86
+4648	LITA NATALIA WIJAYANTI	X - 3	89	88	89	85	83	85	87	87	85	86	85
+4656	MARSHA NOVELIA	X - 3	88	91	90	85	85	86	86	91	88	87	88
+4662	MOCHAMMAD YUDHA PRASETIYA	X - 3	89	86	84	85	83	91	86	83	88	87	86
+4670	MUHAMAD DAVIN TEGUH AL AMIN	X - 3	85	84	85	91	87	86	86	83	84	84	85
+4677	MUHAMMAD JAKA SILTHANUL ZOFFY	X - 3	85	83	84	83	83	85	83	83	83	84	85
+4682	MUTIARA SHOFA KHOIRUNISA	X - 3	93	91	93	91	91	87	86	87	92	85	89
+4690	NAKEYSA AMAIRA	X - 3	87	85	86	88	84	87	86	87	90	85	87
+4697	NATHANIA KAYLA AZAHRA	X - 3	91	86	89	85	88	88	86	83	87	88	85
+4706	OKA BARAKA RAMADITYA	X - 3	91	86	94	85	86	91	86	88	82	85	86
+4715	PUTRI VITA APRILLA	X - 3	85	85	82	83	84	86	83	83	85	85	84
+4721	RAKA GANI FAHRESI	X - 3	85	84	94	83	83	91	86	87	83	87	84
+4733	RIZKA ANNISA RAMADHANI	X - 3	91	84	90	89	83	86	83	86	91	85	86
+4737	ROKI ROBBANI JALIL	X - 3	90	86	89	89	86	91	86	92	86	86	88
+4742	SALFA AURORA TISTYAWATI	X - 3	90	84	88	85	87	86	86	83	83	85	85
+4751	SILVI SAKILATU ILMU	X - 3	90	91	92	90	83	91	88	87	91	89	89
+4758	TIARA ENJI AULIYA SYIFA	X - 3	85	86	84	90	90	85	86	87	87	88	86
+4768	WIDYA RAHMA	X - 3	91	84	84	85	85	86	91	85	89	87	86
+4769	WIMBA YUDHISTIRA TRIMANGGALA	X - 3	85	86	92	93	84	91	83	87	83	85	89
+4541	AKMALIYA INDAH NOVRIANTY	X - 4	85	87	86	88	83	91	87	91	85	90	86
+4548	ALNISA EGIANA LAURA	X - 4	92	88	85	85	84	87	86	86	87	86	87
+4555	ANGEL AMELIA PUTRI	X - 4	85	88	85	83	83	87	86	84	86	86	85
+4560	ANGGER BIKA AJI PRASETYO	X - 4	88	85	85	90	86	87	83	86	88	86	88
+4570	BILQIS AULIA CHELSEA UTAMA	X - 4	91	90	89	90	87	91	90	86	87	88	88
+4578	CHETRIN FISDA NIRWANA	X - 4	88	89	85	85	87	87	86	84	88	87	87
+4586	DEWI SIFA ANGGRAENI	X - 4	89	88	87	92	91	88	91	84	85	85	87
+4592	DINO BAGUS IZZAN BAIHAQI	X - 4	92	85	86	84	91	87	86	84	92	87	90
+4597	ERISTA DAMAYANTI	X - 4	90	89	90	89	88	86	89	91	87	87	87
+4606	FERIKA RESTU FAUZIAH	X - 4	89	88	88	89	87	88	88	84	89	84	87
+4614	GIESTA ZWETA ZIVARA APRILIA	X - 4	91	85	85	90	87	91	85	87	87	85	86
+4624	IFTAKHUR RIZQIA	X - 4	91	85	86	85	84	86	86	86	84	85	85
+4628	ISNU PRAMUDIYO	X - 4	85	85	85	85	83	86	83	83	85	87	84
+4633	JULIAN KHANZA WIDATI	X - 4	91	85	91	90	88	87	85	83	87	85	86
+4643	KURNIA PRATIWI PUTRI	X - 4	88	91	85	85	85	89	85	83	82	84	86
+4649	LUTFIANA DYA PITALOKA	X - 4	90	89	85	85	85	91	87	86	86	86	85
+4657	MARTHA YUNING TYAS	X - 4	90	91	91	85	91	86	91	91	91	91	90
+4663	MOHAMAD DWI REZA RAHMADAN	X - 4	91	90	85	91	91	88	86	91	91	89	90
+4671	MUHAMAD ISROFIL AMAR SANASTA	X - 4	91	90	91	91	91	88	84	91	89	87	90
+4678	MUHAMMAD PUTRA ADITYA	X - 4	90	85	85	89	85	89	86	91	90	85	86
+4683	NABIHAH ISHMAH RAMADHANI	X - 4	88	85	85	85	83	89	89	91	88	85	88
+4691	NANDA AGUSTINA	X - 4	85	87	85	83	84	91	84	87	82	85	85
+4698	NAURA BILQIS MAULIDYA	X - 4	92	87	85	90	83	91	86	87	84	84	86
+4707	OLIFIA DWI JUNIARTI	X - 4	89	88	85	85	85	85	87	91	91	86	86
+4709	PANDU KUSUMA ANGKASA	X - 4	91	85	85	90	91	88	83	83	84	90	85
+4716	QUINSA DESTARINA ALMALIKA	X - 4	85	87	85	85	83	83	88	83	87	84	85
+4723	RANUH AGENG YULIANTO	X - 4	90	87	86	91	83	89	86	83	91	87	90
+4734	RIZKYA ANANTA PUTRI	X - 4	85	91	85	84	85	84	86	83	85	87	86
+4738	ROMY ALFIAN ANSYARULLOH	X - 4	85	87	85	90	83	84	83	91	86	86	88
+4743	SALMAA ZASKIA SALSABILLA	X - 4	85	91	85	90	83	89	84	88	86	84	85
+4752	SINDY AULIA	X - 4	88	87	91	85	91	85	91	87	86	84	87
+4770	WINDI WIANI	X - 4	85	88	85	85	85	85	87	83	85	84	86
+4774	ZAKY AKMAL KURNIAWAN	X - 4	88	87	88	90	89	85	87	86	87	88	88
+4533	ABELIA HEVINA PUTRI	X - 5	87	88	85	83	85	85	86	88	88	85	86
+4542	ALBIAN APRILIYA IRZA	X - 5	89	88	85	85	85	85	86	84	87	85	85
+4549	ALUNA INDRIA WATI	X - 5	89	89	85	85	85	84	87	84	91	87	87
+4556	ANGELICA JOEAN GABRIELA ILHAM PUTRI	X - 5	85	91	85	85	85	84	88	86	89	86	88
+4568	BAGUS RAFI SETIAWAN	X - 5	85	85	88	90	90	92	86	86	87	87	86
+4571	CALLISTA ANDIEN AZKA HUFAIRA	X - 5	91	87	85	91	85	83	83	84	87	86	86
+4579	CHIKA APRILIA PANJAITAN	X - 5	88	89	85	85	84	88	86	84	88	87	86
+4587	DEWY AYMADATUL FADLILLAH	X - 5	88	91	86	89	86	84	83	86	83	87	88
+4593	DZIKRI BIMA MAULANA	X - 5	91	91	87	90	91	91	86	91	91	87	89
+4598	ERNESIA HARVA ANINDITA	X - 5	85	89	86	84	84	87	87	84	88	84	85
+4607	FIDZKA AYU FADLILLAH RAMADANI	X - 5	91	85	91	91	85	84	87	91	91	88	87
+4615	GITA BELA MAHARANI	X - 5	85	88	85	85	84	84	88	84	84	88	87
+4623	ICHA SARAS AGUSTIN	X - 5	89	87	84	84	84	84	83	88	85	84	86
+4625	IMELLIA SASKIA MEGA	X - 5	90	88	86	85	85	84	87	84	85	86	86
+4631	JAMALUDDIN RAHMAT HIDAYAT	X - 5	85	85	82	83	84	87	83	83	82	84	86
+4634	KAIRA VINONA PUTRI ARINI	X - 5	85	87	85	85	85	88	86	84	87	86	86
+4651	MALIUL LAYYINA FARDA	X - 5	89	90	84	90	84	84	83	84	87	85	86
+4658	MAULIDYA NUR HAFIZAH	X - 5	91	89	91	90	85	85	91	90	91	89	89
+4664	MOHAMAD RAFAEL HIBATULLOH	X - 5	85	85	83	84	84	91	87	83	84	83	84
+4672	MUHAMMAD ARIF KHAFIANSYAH	X - 5	90	85	89	85	91	87	86	89	84	86	88
+4679	MUHAMMAD WAHYUDI	X - 5	89	85	85	89	90	84	87	91	85	86	87
+4684	NABIILAH SANIYAH ROHMAH	X - 5	91	87	86	89	90	87	83	91	92	86	88
+4692	NAOMI ANGELICA	X - 5	90	90	91	87	90	85	91	91	90	86	86
+4708	ONIK ANGGRAENI	X - 5	91	87	87	84	87	84	86	86	89	85	86
+4710	PRASETYA ARTARIKA WINATA	X - 5	85	85	84	83	84	84	86	86	83	86	85
+4722	RAMADHANI SIFAUL MECHA	X - 5	88	90	85	87	89	86	83	87	91	84	84
+4725	RAYHAN KHARIS XAVIER	X - 5	91	85	85	91	93	88	91	91	88	87	91
+4735	RIZQY APRELIA DAMAYANTI	X - 5	85	88	85	85	87	84	84	83	89	85	86
+4744	SAMUEL BERYL ABAREZAR	X - 5	90	85	84	91	91	87	87	91	84	85	88
+4745	SASKIA NIMATUL HASANAH	X - 5	91	91	86	85	87	87	84	85	85	85	86
+4753	SINTA WAHYUNINGSIH	X - 5	85	85	85	85	91	85	86	84	88	86	85
+4762	VANESA JULIA OKTAVIANA	X - 5	91	91	91	90	85	85	83	88	84	88	91
+4771	YASMIN NUR INAYAH	X - 5	90	88	88	87	90	84	86	87	85	86	86
+4535	ADILA NUSA SANTOSO	X - 6	87	88	85	85	87	84	86	89	86	87	88
+4543	ALIFFIA HARIRHOTUS SYABANIYAH	X - 6	91	90	91	90	90	87	86	91	92	87	89
+4550	AMELIA AGUSTINA	X - 6	90	87	85	85	87	88	86	86	83	85	87
+4557	ANGELITA OKTAVIA	X - 6	88	87	90	90	89	84	91	85	88	86	87
+4564	AWALIA NAJWA PUTRI	X - 6	87	85	85	83	88	84	85	86	83	85	86
+4569	BAGUS SETYO WAHYUDI	X - 6	88	85	80	84	87	91	87	85	83	84	84
+4572	CALLISTA CALYA MAZMACY	X - 6	85	88	86	85	88	84	86	85	83	87	86
+4580	CHIKA FERISKA DEVIANA PUTRI	X - 6	85	87	87	90	87	84	83	88	83	88	86
+4588	DIAS APRILLIA PUTRI	X - 6	85	89	86	85	88	84	86	91	89	87	86
+4599	ESA NURCAHYANI	X - 6	91	91	91	91	91	87	87	88	89	88	89
+4601	FAHRIAN ALUNK ANANDO PRATAMA	X - 6	86	85	86	89	88	91	91	88	83	90	86
+4608	FIKA PUTRI AMAMTA	X - 6	87	88	90	85	85	84	87	89	83	84	85
+4616	HANIFAH AULIA ROSIDAH	X - 6	90	90	85	85	88	84	83	88	84	88	86
+4626	INDHI OKTAVIA AISYAH	X - 6	88	87	86	90	87	85	86	89	83	89	87
+4635	KARINA DWI RAHADATUL AISY	X - 6	91	91	91	88	88	84	86	89	88	87	88
+4639	KHORNELIUS YEFTA ADIPRATAMA	X - 6	89	85	85	89	85	91	86	85	88	88	87
+4644	LAILATUL QOMARIYAH	X - 6	89	89	86	88	88	84	86	84	92	84	87
+4652	MARCELLA YOSEPHINE MELANIA AGHATA	X - 6	87	91	85	88	87	84	86	88	83	85	85
+4659	MAURA ALMIRA PUTRI	X - 6	89	86	85	91	85	87	85	90	85	84	86
+4665	MOHAMAD RAFI KAMAL	X - 6	84	85	83	85	85	84	83	88	83	85	84
+4673	MUHAMMAD ARTHUR SYAMSUDIN	X - 6	86	90	91	90	87	89	85	92	87	89	90
+4680	MUHAMMAD ZAIDAN AMMAR ABYAN	X - 6	88	85	85	85	89	88	85	85	83	86	87
+4685	NABILA AL RIFANI	X - 6	85	86	85	86	87	85	86	86	83	84	86
+4693	NASYWA DZAKIRA MAULIDA	X - 6	90	91	85	91	87	85	91	90	89	86	88
+4700	NEISYA ALFIRA MAHARANI	X - 6	91	91	90	91	91	86	91	91	93	91	87
+4711	PRISSA PUJI ANGGRAENI	X - 6	85	85	85	83	87	84	86	87	83	84	84
+4724	RATRI AYU NOVITASARI	X - 6	87	88	85	83	87	88	87	86	84	87	84
+4726	REHAAN ROZIA PRATAMA	X - 6	88	85	84	85	87	87	83	89	83	85	86
+4736	RIZTY FAUZIYAH	X - 6	85	88	85	85	87	84	85	85	83	86	86
+4747	SAVA VANESA OKTAVIA	X - 6	86	89	85	85	87	84	87	89	86	87	85
+4754	SITI AISYAH HANUM PRASETYA	X - 6	91	88	88	90	89	84	86	88	88	88	88
+4763	VARISKA MEY NOFITASARI	X - 6	87	88	85	83	85	84	86	86	83	85	88
+4772	ZAHIRA TSURAYA NASHWA	X - 6	87	90	88	85	91	84	83	85	83	89	85
+4536	AFIYAN AURA NUR AZIZAH	X - 7	91	87	87	85	89	90	91	87	92	91	89
+4544	ALISA BHIRAWA	X - 7	91	91	91	89	88	89	86	86	91	89	89
+4551	AMELIA SALSA BILA	X - 7	91	90	91	91	91	87	87	89	92	89	90
+4558	ANGELYCA PUTRI MARCHA RAHAYU	X - 7	89	87	85	85	88	84	86	89	83	84	84
+4565	AYU WULAN NDARI	X - 7	85	88	87	89	85	84	86	88	86	86	85
+4573	CANDRA TIRTA YUDHA	X - 7	85	89	87	86	88	91	86	91	86	90	85
+4574	CARISSA SALMA PUTRI	X - 7	91	91	91	91	88	86	87	88	90	86	91
+4591	DINDA SEPTIA RAHMADANI	X - 7	90	85	87	85	88	86	91	86	83	86	87
+4600	FABELLA EKA ADISTYA	X - 7	91	87	89	85	91	85	84	91	90	89	88
+4603	FARIS ISWANTO	X - 7	91	85	85	85	85	88	86	84	83	86	87
+4609	FINNA YUANNITA	X - 7	91	87	90	89	88	89	86	85	86	88	87
+4617	HANIVA INTIASARI	X - 7	85	87	85	88	87	88	83	85	83	86	85
+4627	INTAN SATYA MAHARANI	X - 7	89	90	85	90	87	85	86	87	83	85	87
+4636	KARINA PUTRI WISUKI	X - 7	85	91	83	85	85	84	84	86	83	85	85
+4641	KOKOH SUGIARTO	X - 7	85	85	82	83	85	88	83	84	82	84	83
+4645	LAILATUR ROHMAH	X - 7	86	87	87	90	87	85	84	88	88	85	85
+4653	MARETA ARDIANA PUTRI	X - 7	90	87	84	85	88	85	86	86	83	84	84
+4660	MAYRA AYUNDA ISTIQVARA	X - 7	89	88	83	85	87	85	83	84	82	85	84
+4666	MUHAMMAD AZ-ZRIEL RAYHAN HARTANTO	X - 7	92	85	89	91	91	91	85	91	84	87	88
+4686	NADHIFA AYUDIA NOVELINA	X - 7	90	88	84	85	87	85	86	87	83	86	84
+4694	NATALINA MELATI SUKMA	X - 7	91	91	85	85	89	88	86	88	83	86	88
+4701	NIRMALA CHOIRUN NIKMAH	X - 7	90	85	85	85	87	91	85	87	83	86	85
+4712	PUJA WULIA SABILA	X - 7	89	91	85	88	88	87	86	88	84	86	87
+4718	RAFAEL FERNANDO	X - 7	90	85	86	88	87	91	85	85	83	85	86
+4727	REIHAN AFFWAN DZULQARNAIN	X - 7	91	85	85	90	84	88	86	87	89	86	86
+4728	RETA IKHFATUN NABILA	X - 7	85	90	85	85	85	84	86	87	83	84	88
+4739	SAFA NUR SALSABILA	X - 7	88	88	84	85	85	85	86	87	84	84	85
+4748	SAVINA JEZZICA AGUSTINA	X - 7	88	88	85	85	86	85	86	86	83	85	84
+4755	SITI NIHAYATUL NIKMAH	X - 7	87	85	85	89	88	85	86	88	83	86	86
+4760	TRISTAN YUMNA ARYASATYA	X - 7	93	85	85	91	85	89	86	87	84	87	86
+4765	VICHA ELSAGITA AYU	X - 7	86	85	85	85	85	88	86	86	88	87	86`;
+
+        let masterDatabaseNilai = [];
+        
+        // Mem-parsing Data String Riil
+        rawDataString.trim().split('\n').forEach(line => {
+            let cols = line.split('\t');
+            if(cols.length >= 14) {
+                let nis = cols[0].trim();
+                let nama = cols[1].trim();
+                let kelas = cols[2].replace(/\s/g, ''); // Konversi "X - 1" menjadi "X-1"
+                let agama = parseFloat(cols[3]);
+                let pancasila = parseFloat(cols[4]);
+                let indo = parseFloat(cols[5]);
+                let ing = parseFloat(cols[6]);
+                let mtk = parseFloat(cols[7]);
+                let penjas = parseFloat(cols[8]);
+                let seni = parseFloat(cols[9]);
+                let info = parseFloat(cols[10]);
+                let jawa = parseFloat(cols[11]);
+                let ipa = parseFloat(cols[12]);
+                let ips = parseFloat(cols[13]);
+
+                // Kalkulasi Otomatis Rata-Rata Umum 11 Mapel
+                let rataSemua = (agama+pancasila+indo+ing+mtk+penjas+seni+info+jawa+ipa+ips)/11;
+
+                masterDatabaseNilai.push({
+                    nis, nama, kelas, 
+                    agama, pancasila, b_indo: indo, b_ing: ing, mtk, penjas, seni, info, b_jawa: jawa, ipa, ips,
+                    rataSemua, sudahPilih: false, pilihan1: "", pilihan2: "", pilihan3: "", penempatan: "", dominanRiasec: "-", saranPaket: "-", timestamp: 0, editCount: 0
+                });
+            }
+        });
+
+        // 6 Paket Baru dengan Kuota Fix
+        let kuotaPaket = { "Paket 1": 70, "Paket 2": 35, "Paket 3": 35, "Paket 4": 35, "Paket 5": 35, "Paket 6": 35 };
+        let userLogined = null;
+
+        function updateRangeLabel(id, val, bgClass) {
+            const el = document.getElementById(id);
+            el.innerText = "Skor: " + val;
+            el.className = `badge badge-skor ${bgClass}`;
+        }
+
+        function toggleLoginInput() {
+            const role = document.getElementById('loginRole').value;
+            document.getElementById('boxInputSiswa').classList.toggle('hidden-layout', role !== 'siswa');
+            document.getElementById('boxInputAdmin').classList.toggle('hidden-layout', role !== 'admin');
+        }
+
+        function prosesAutentikasi() {
+            const role = document.getElementById('loginRole').value;
+            if(role === 'admin') {
+                if(document.getElementById('inputToken').value === 'admin123') {
+                    document.getElementById('pageLogin').classList.add('hidden-layout');
+                    document.getElementById('pageAdmin').classList.remove('hidden-layout');
+                    renderAdminInputTable();
+                } else { alert("Kode Kurikulum Salah!"); }
+            } else {
+                const nis = document.getElementById('inputNis').value;
+                const siswa = masterDatabaseNilai.find(s => s.nis === nis);
+                if(siswa) {
+                    userLogined = siswa;
+                    document.getElementById('lblNamaSiswa').innerText = siswa.nama;
+                    document.getElementById('lblKelasSiswa').innerText = siswa.kelas;
+                    document.getElementById('lblRaporSiswa').innerText = siswa.rataSemua.toFixed(1);
+                    
+                    // Trigger pemrosesan cascade secara pasif agar status kelulusan realtime ter-update saat siswa login
+                    prosesPasifDinamisCascade();
+                    
+                    // Memperbarui Status Edit dan Kotak Info Pilihan Aktif Siswa
+                    refreshSiswaDashboardUI();
+
+                    document.getElementById('pageLogin').classList.add('hidden-layout');
+                    document.getElementById('pageSiswa').classList.remove('hidden-layout');
+                    
+                    // Jika siswa sudah pernah memilih, langsung diarahkan ke form pemilihan dengan data lama terisi
+                    if(userLogined.sudahPilih) {
+                        document.getElementById('siswaTahap1').classList.add('hidden-layout');
+                        document.getElementById('siswaTahap2').classList.remove('hidden-layout');
+                        document.getElementById('indicatorTahap1').className = "btn btn-outline-secondary me-2 fw-bold";
+                        document.getElementById('indicatorTahap2').className = "btn btn-success fw-bold";
+                        document.getElementById('siswaPilihan1').value = userLogined.pilihan1;
+                        document.getElementById('siswaPilihan2').value = userLogined.pilihan2;
+                        document.getElementById('siswaPilihan3').value = userLogined.pilihan3;
+                    } else {
+                        kembaliKeTahap1();
+                    }
+                    renderSiswaKuota();
+                } else { alert("NIS tidak ditemukan!"); }
+            }
+        }
+
+        function refreshSiswaDashboardUI() {
+            let sisaEdit = 3 - userLogined.editCount;
+            document.getElementById('lblSisaEdit').innerText = `Sisa Kuota Edit: ${sisaEdit}x`;
+            
+            // Kalkulasi Nilai Rata-rata Prasyarat per Rumpun Paket khusus (Update Aturan Kolom)
+            document.getElementById('prasyaratP1').innerText = ((userLogined.ipa + userLogined.mtk) / 2).toFixed(1);
+            document.getElementById('prasyaratP2').innerText = ((userLogined.ipa + userLogined.b_ing + userLogined.b_indo + userLogined.b_jawa) / 4).toFixed(1);
+            document.getElementById('prasyaratP3').innerText = ((userLogined.ips + userLogined.info) / 2).toFixed(1);
+            document.getElementById('prasyaratP4').innerText = ((userLogined.mtk + userLogined.ipa + userLogined.ips) / 3).toFixed(1);
+            document.getElementById('prasyaratP5').innerText = ((userLogined.ips + userLogined.info + userLogined.b_indo + userLogined.b_ing + userLogined.b_jawa) / 5).toFixed(1);
+            document.getElementById('prasyaratP6').innerText = ((userLogined.mtk + userLogined.ipa + userLogined.info + userLogined.b_indo + userLogined.b_ing) / 5).toFixed(1);
+
+            // Perbarui Prediksi Nilai SAK Siswa Berdasarkan Bobot Gabungan
+            document.getElementById('lblSiswaSak1').innerText = hitungSAK(userLogined, "Paket 1").toFixed(1);
+            document.getElementById('lblSiswaSak2').innerText = hitungSAK(userLogined, "Paket 2").toFixed(1);
+            document.getElementById('lblSiswaSak3').innerText = hitungSAK(userLogined, "Paket 3").toFixed(1);
+            document.getElementById('lblSiswaSak4').innerText = hitungSAK(userLogined, "Paket 4").toFixed(1);
+            document.getElementById('lblSiswaSak5').innerText = hitungSAK(userLogined, "Paket 5").toFixed(1);
+            document.getElementById('lblSiswaSak6').innerText = hitungSAK(userLogined, "Paket 6").toFixed(1);
+
+            // Atur status tombol kirim siswa
+            if(sisaEdit <= 0) {
+                document.getElementById('btnKirimSiswa').disabled = true;
+                document.getElementById('btnKirimSiswa').innerText = "Kuota Edit Habis (Terkunci)";
+            } else {
+                document.getElementById('btnKirimSiswa').disabled = false;
+                document.getElementById('btnKirimSiswa').innerText = userLogined.sudahPilih ? "Perbarui & Kirim Perubahan Data" : "Kunci & Kirim Data";
+            }
+
+            // Atur kotak info rekap pilihan siswa & Posisi Diterima Sementara
+            if(userLogined.sudahPilih) {
+                document.getElementById('boxStatusPemilihanSiswa').classList.remove('hidden-layout');
+                document.getElementById('statusP1').innerText = userLogined.pilihan1;
+                document.getElementById('statusP2').innerText = userLogined.pilihan2;
+                document.getElementById('statusP3').innerText = userLogined.pilihan3;
+                
+                // Menampilkan posisi penempatan realtime hasil seleksi berantai
+                let penempatanLabel = userLogined.penempatan ? userLogined.penempatan : "Sedang di-proses antrean...";
+                document.getElementById('statusDiterimaSiswa').innerText = penempatanLabel;
+                
+                if(penempatanLabel.includes("Cadangan")) {
+                    document.getElementById('statusDiterimaSiswa').className = "badge bg-danger fs-6";
+                } else {
+                    document.getElementById('statusDiterimaSiswa').className = "badge bg-success fs-6";
+                }
+
+                // Render Pemenuhan Bar Kuota Sementara di Akun Siswa
+                renderBarKuotaDiSiswa();
+            } else {
+                document.getElementById('boxStatusPemilihanSiswa').classList.add('hidden-layout');
+            }
+        }
+
+        // FUNGSI BARU DI-UPDATE: Merender Seluruh 6 Paket Kuota Sekolah secara Transparan dan Real-Time
+        function renderBarKuotaDiSiswa() {
+            // Hitung distribusi pendaftar sementara aktif untuk seluruh paket resmi sekolah
+            let hitungPendaftar = { "Paket 1":0, "Paket 2":0, "Paket 3":0, "Paket 4":0, "Paket 5":0, "Paket 6":0 };
+            masterDatabaseNilai.forEach(s => {
+                if(s.sudahPilih && s.penempatan) {
+                    for(let pkt in kuotaPaket) {
+                        if(s.penempatan.includes(pkt)) {
+                            hitungPendaftar[pkt]++;
+                        }
+                    }
+                }
+            });
+
+            const container = document.getElementById('containerKuotaSiswaRealtime');
+            container.innerHTML = "";
+
+            // Melakukan looping untuk menyajikan ke-6 pilihan paket secara berurutan
+            for (let pkt in kuotaPaket) {
+                let terisi = hitungPendaftar[pkt];
+                let total = kuotaPaket[pkt];
+                let persen = Math.min((terisi / total) * 100, 100).toFixed(0);
+                
+                let bgBar = "bg-success";
+                if(persen >= 90) bgBar = "bg-danger";
+                else if(persen >= 75) bgBar = "bg-warning text-dark";
+
+                // Menandai secara visual paket mana saja yang saat ini sedang dipilih aktif oleh siswa tersebut
+                let penandaPilihanUser = "";
+                if (pkt === userLogined.pilihan1) penandaPilihanUser = ' <span class="badge bg-danger">Pilihan 1 Anda</span>';
+                else if (pkt === userLogined.pilihan2) penandaPilihanUser = ' <span class="badge bg-dark">Pilihan 2 Anda</span>';
+                else if (pkt === userLogined.pilihan3) penandaPilihanUser = ' <span class="badge bg-secondary">Pilihan 3 Anda</span>';
+
+                container.innerHTML += `
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small fw-bold mb-1">
+                            <span>${pkt}${penandaPilihanUser}</span>
+                            <span>${terisi} / ${total} Kursi Terisi (${persen}%)</span>
+                        </div>
+                        <div class="progress" style="height: 12px; background:#e9ecef;">
+                            <div class="progress-bar ${bgBar} progress-bar-striped progress-bar-animated" role="progressbar" style="width: ${persen}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function navigasiSiswaKeTahap(tahap) {
+            if(!userLogined) return;
+            if(tahap === 1) {
+                kembaliKeTahap1();
+            } else if(tahap === 2) {
+                if(userLogined.dominanRiasec === "-") {
+                    alert("Selesaikan Bagian 1 terlebih dahulu untuk memproses analisis minat!");
+                    return;
+                }
+                document.getElementById('siswaTahap1').classList.add('hidden-layout');
+                document.getElementById('siswaTahap2').classList.remove('hidden-layout');
+                document.getElementById('indicatorTahap1').className = "btn btn-outline-secondary me-2 fw-bold";
+                document.getElementById('indicatorTahap2').className = "btn btn-success fw-bold";
+            }
+        }
+
+        // =====================================
+        // MESIN REKOMENDASI (TAHAP 1)
+        // =====================================
+        function prosesAnalisisGabungan() {
+            let R = 0, I = 0, A = 0, S = 0, E = 0, C = 0;
+            for(let i=1; i<=5; i++) {
+                R += parseInt(document.getElementById(`r_q${i}`).value);
+                I += parseInt(document.getElementById(`i_q${i}`).value);
+                A += parseInt(document.getElementById(`a_q${i}`).value);
+                S += parseInt(document.getElementById(`s_q${i}`).value);
+                E += parseInt(document.getElementById(`e_q${i}`).value);
+                C += parseInt(document.getElementById(`c_q${i}`).value);
+            }
+            const dataMinat = [
+                { id: "R", name: "Realistic (R)", avg: R/5 }, { id: "I", name: "Investigative (I)", avg: I/5 },
+                { id: "A", name: "Artistic (A)", avg: A/5 }, { id: "S", name: "Social (S)", avg: S/5 },
+                { id: "E", name: "Enterprising (E)", avg: E/5 }, { id: "C", name: "Conventional (C)", avg: C/5 }
+            ];
+            dataMinat.sort((a,b) => b.avg - a.avg);
+            
+            let tipeId = dataMinat[0].id;
+            let tipeNama = dataMinat[0].name;
+            let rekPaket = "Paket 3";
+
+            if (tipeId === "I") rekPaket = (userLogined.rataSemua >= 85) ? "Paket 1" : "Paket 4";
+            else if (tipeId === "R") rekPaket = "Paket 2";
+            else if (tipeId === "S") rekPaket = "Paket 3";
+            else if (tipeId === "A") rekPaket = "Paket 5";
+            else if (tipeId === "C" || tipeId === "E") rekPaket = "Paket 6";
+
+            userLogined.dominanRiasec = tipeNama;
+            userLogined.saranPaket = rekPaket;
+
+            document.getElementById('txtDominanSiswa').innerText = `${tipeNama} (${dataMinat[0].avg.toFixed(1)}/5)`;
+            document.getElementById('txtSaranPaket').innerText = rekPaket;
+            
+            if(!userLogined.sudahPilih) {
+                document.getElementById('siswaPilihan1').value = rekPaket;
+            }
+
+            document.getElementById('siswaTahap1').classList.add('hidden-layout');
+            document.getElementById('siswaTahap2').classList.remove('hidden-layout');
+            document.getElementById('indicatorTahap1').className = "btn btn-outline-secondary me-2 fw-bold";
+            document.getElementById('indicatorTahap2').className = "btn btn-success fw-bold";
+            renderSiswaKuota();
+        }
+
+        function kembaliKeTahap1() {
+            document.getElementById('siswaTahap1').classList.remove('hidden-layout');
+            document.getElementById('siswaTahap2').classList.add('hidden-layout');
+            document.getElementById('indicatorTahap1').className = "btn btn-success me-2 fw-bold";
+            document.getElementById('indicatorTahap2').className = "btn btn-outline-secondary fw-bold";
+        }
+
+        function siswaKirimPilihanFinal() {
+            if(!userLogined) return;
+            
+            if(userLogined.editCount >= 3) {
+                alert("Gagal! Batas maksimal pengiriman/perbaikan data (3 kali) Anda sudah habis.");
+                return;
+            }
+
+            const p1 = document.getElementById('siswaPilihan1').value;
+            const p2 = document.getElementById('siswaPilihan2').value;
+            const p3 = document.getElementById('siswaPilihan3').value;
+
+            if (!p2 || !p3) { alert("Lengkapi urutan Pilihan 2 dan Pilihan 3 Anda!"); return; }
+            if(p1 === p2 || p1 === p3 || p2 === p3) { alert("Pilihan 1, 2, dan 3 wajib diisi paket yang berbeda!"); return; }
+
+            userLogined.pilihan1 = p1;
+            userLogined.pilihan2 = p2;
+            userLogined.pilihan3 = p3;
+            userLogined.sudahPilih = true;
+            userLogined.editCount++;
+            userLogined.timestamp = Date.now();
+
+            alert(`Sukses mengunci urutan prioritas!\nPengiriman data ke-${userLogined.editCount} berhasil dilakukan.`);
+            logout();
+        }
+
+        // =====================================
+        // FUNGSI ADMIN & HYBRID ENGINE
+        // =====================================
+        function adminResetSemuaPilihan() {
+            if(confirm("PERINGATAN SEKOLAH!\nApakah Anda yakin ingin mereset seluruh hasil pilihan dan counter edit dari 117 siswa? Tindakan ini tidak bisa dibatalkan.")) {
+                masterDatabaseNilai.forEach(s => {
+                    s.sudahPilih = false;
+                    s.pilihan1 = "";
+                    s.pilihan2 = "";
+                    s.pilihan3 = "";
+                    s.penempatan = "";
+                    s.dominanRiasec = "-";
+                    s.saranPaket = "-";
+                    s.editCount = 0;
+                    s.timestamp = 0;
+                });
+                alert("Berhasil mengosongkan seluruh database pilihan siswa.");
+                renderAdminInputTable();
+                renderAdminHasilDanKuota();
+            }
+        }
+
+        function adminTambahSiswa() {
+            const UrbanNis = document.getElementById('addNis').value;
+            const nis = UrbanNis ? UrbanNis.trim() : "";
+            if(!nis) { alert("NIS wajib diisi!"); return; }
+            if(masterDatabaseNilai.some(s => s.nis === nis)) { alert("NIS sudah terdaftar!"); return; }
+
+            const agama = parseFloat(document.getElementById('vAgama').value)||0;
+            const pancasila = parseFloat(document.getElementById('vPancasila').value)||0;
+            const indo = parseFloat(document.getElementById('vIndo').value)||0;
+            const ing = parseFloat(document.getElementById('vIng').value)||0;
+            const mtk = parseFloat(document.getElementById('vMtk').value)||0;
+            const penjas = parseFloat(document.getElementById('vPenjas').value)||0;
+            const seni = parseFloat(document.getElementById('vSeni').value)||0;
+            const info = parseFloat(document.getElementById('vInfo').value)||0;
+            const jawa = parseFloat(document.getElementById('vJawa').value)||0;
+            const ipa = parseFloat(document.getElementById('vIpa').value)||0;
+            const ips = parseFloat(document.getElementById('vIps').value)||0;
+            
+            const rataAuto = (agama+pancasila+indo+ing+mtk+penjas+seni+info+jawa+ipa+ips) / 11;
+
+            masterDatabaseNilai.push({
+                nis: nis, 
+                nama: document.getElementById('addNama').value || "Tanpa Nama", 
+                kelas: document.getElementById('addKelas').value, 
+                agama: agama, pancasila: pancasila, b_indo: indo, b_ing: ing, mtk: mtk, penjas: penjas, seni: seni, info: info, b_jawa: jawa, ipa: ipa, ips: ips,
+                rataSemua: rataAuto,
+                sudahPilih: false, pilihan1: "", pilihan2: "", pilihan3: "", penempatan: "", dominanRiasec: "-", saranPaket: "-", timestamp: 0, editCount: 0
+            });
+            alert("Data Siswa berhasil disimpan.");
+            renderAdminInputTable();
+        }
+
+        function adminImportExcel() {
+            const text = document.getElementById('pasteExcel').value.trim();
+            if(!text) { alert("Data Excel kosong."); return; }
+            let s=0, g=0;
+
+            text.split('\n').forEach(baris => {
+                const k = baris.split('\t');
+                if (k.length >= 14) {
+                    const nis = k[0].trim();
+                    if(nis.toLowerCase().includes('nis')) return;
+                    if (nis && !masterDatabaseNilai.some(s => s.nis === nis)) {
+                        const agama = parseFloat(k[3].replace(',','.'))||0;
+                        const pancasila = parseFloat(k[4].replace(',','.'))||0;
+                        const indo = parseFloat(k[5].replace(',','.'))||0;
+                        const ing = parseFloat(k[6].replace(',','.'))||0;
+                        const mtk = parseFloat(k[7].replace(',','.'))||0;
+                        const penjas = parseFloat(k[8].replace(',','.'))||0;
+                        const seni = parseFloat(k[9].replace(',','.'))||0;
+                        const info = parseFloat(k[10].replace(',','.'))||0;
+                        const jawa = parseFloat(k[11].replace(',','.'))||0;
+                        const ipa = parseFloat(k[12].replace(',','.'))||0;
+                        const ips = parseFloat(k[13].replace(',','.'))||0;
+                        
+                        const rataAuto = (agama+pancasila+indo+ing+mtk+penjas+seni+info+jawa+ipa+ips) / 11;
+
+                        masterDatabaseNilai.push({
+                            nis: nis, nama: k[1].trim(), kelas: k[2].trim(),
+                            agama, pancasila, b_indo: indo, b_ing: ing, mtk, penjas, seni, info, b_jawa: jawa, ipa, ips,
+                            rataSemua: rataAuto,
+                            sudahPilih: false, pilihan1: "", pilihan2: "", pilihan3: "", penempatan: "", dominanRiasec: "-", saranPaket: "-", timestamp: 0, editCount: 0
+                        });
+                        s++;
+                    } else g++;
+                }
+            });
+            alert(`Impor Selesai! Berhasil: ${s}, Gagal/Duplikat: ${g}`);
+            document.getElementById('pasteExcel').value = '';
+            renderAdminInputTable();
+        }
+
+        function renderAdminInputTable() {
+            const tbody = document.getElementById('tabelMasterAdmin');
+            tbody.innerHTML = '';
+            masterDatabaseNilai.forEach(s => {
+                let badge = s.sudahPilih ? `<span class="text-success fw-bold">✔ Selesai (${s.editCount}x)</span>` : '<span class="text-danger fw-bold">Belum</span>';
+                tbody.innerHTML += `<tr><td><b>${s.nis}</b></td><td>${s.nama}</td><td>${s.kelas}</td><td>${s.rataSemua.toFixed(1)}</td><td>${s.editCount}/3 kali</td><td>${badge}</td></tr>`;
+            });
+            document.getElementById('lblJumlahSiswa').innerText = masterDatabaseNilai.length + " Siswa Terdaftar";
+        }
+
+        // LOGIKA PENILAIAN PRASYARAT DINAMIS BERDASARKAN ATURAN BARU (40% Bobot)
+        function hitungSAK(siswa, targetPaket) {
+            if(!targetPaket) return 0;
+            let rataPrasyarat = 0;
+            
+            // Perhitungan Rata-rata Prasyarat per Masing-masing Paket
+            if(targetPaket === "Paket 1") rataPrasyarat = (siswa.ipa + siswa.mtk) / 2;
+            else if(targetPaket === "Paket 2") rataPrasyarat = (siswa.ipa + siswa.b_ing + siswa.b_indo + siswa.b_jawa) / 4;
+            else if(targetPaket === "Paket 3") rataPrasyarat = (siswa.ips + siswa.info) / 2;
+            else if(targetPaket === "Paket 4") rataPrasyarat = (siswa.mtk + siswa.ipa + siswa.ips) / 3;
+            else if(targetPaket === "Paket 5") rataPrasyarat = (siswa.ips + siswa.info + siswa.b_indo + siswa.b_ing + siswa.b_jawa) / 5;
+            else if(targetPaket === "Paket 6") rataPrasyarat = (siswa.mtk + siswa.ipa + siswa.info + siswa.b_indo + siswa.b_ing) / 5;
+
+            let nilaiMinat = (targetPaket === siswa.saranPaket) ? 100 : 50;
+
+            // FORMULA TETAP: 40% Prasyarat + 40% Rata Umum + 20% Minat
+            return (0.40 * rataPrasyarat) + (0.40 * siswa.rataSemua) + (0.20 * nilaiMinat);
+        }
+
+        // FUNGSI PASIF GATHER DATA (Dipakai khusus siswa saat login untuk merefresh status kelulusannya secara mandiri)
+        function prosesPasifDinamisCascade() {
+            let sisaKuotaPasif = { "Paket 1": 70, "Paket 2": 35, "Paket 3": 35, "Paket 4": 35, "Paket 5": 35, "Paket 6": 35 };
+            let siswaTerdata = masterDatabaseNilai.filter(s => s.sudahPilih);
+
+            // Jalankan sorting simulasi berantai 3 tingkat
+            siswaTerdata.sort((a,b) => hitungSAK(b, b.pilihan1) - hitungSAK(a, a.pilihan1));
+            let sisaR1 = [];
+            siswaTerdata.forEach(s => {
+                if(sisaKuotaPasif[s.pilihan1] > 0) {
+                    s.penempatan = s.pilihan1 + " (Pilihan 1)";
+                    sisaKuotaPasif[s.pilihan1]--;
+                } else { sisaR1.push(s); }
+            });
+
+            sisaR1.sort((a,b) => hitungSAK(b, b.pilihan2) - hitungSAK(a, a.pilihan2));
+            let sisaR2 = [];
+            sisaR1.forEach(s => {
+                if(sisaKuotaPasif[s.pilihan2] > 0) {
+                    s.penempatan = s.pilihan2 + " (Pilihan 2)";
+                    sisaKuotaPasif[s.pilihan2]--;
+                } else { sisaR2.push(s); }
+            });
+
+            sisaR2.sort((a,b) => hitungSAK(b, b.pilihan3) - hitungSAK(a, a.pilihan3));
+            sisaR2.forEach(s => {
+                if(sisaKuotaPasif[s.pilihan3] > 0) {
+                    s.penempatan = s.pilihan3 + " (Pilihan 3)";
+                    sisaKuotaPasif[s.pilihan3]--;
+                } else { 
+                    s.penempatan = "Cadangan (Kuota Penuh)"; 
+                }
+            });
+        }
+
+        // MESIN CASCADE SORTING (Seleksi Berantai) - UNTUK DASHBOARD ADMIN
+        function renderAdminHasilDanKuota() {
+            let sisaKuota = { "Paket 1": 70, "Paket 2": 35, "Paket 3": 35, "Paket 4": 35, "Paket 5": 35, "Paket 6": 35 };
+            let unplaced = masterDatabaseNilai.filter(s => s.sudahPilih);
+            
+            unplaced.forEach(s => { s.penempatan = ""; s.sakDisplay = 0; });
+
+            // Ronde 1: Pilihan 1
+            unplaced.sort((a,b) => hitungSAK(b, b.pilihan1) - hitungSAK(a, a.pilihan1));
+            let sisaR1 = [];
+            unplaced.forEach(s => {
+                if(sisaKuota[s.pilihan1] > 0) {
+                    s.penempatan = s.pilihan1 + " (Pil 1)";
+                    s.sakDisplay = hitungSAK(s, s.pilihan1).toFixed(2);
+                    sisaKuota[s.pilihan1]--;
+                } else { sisaR1.push(s); }
+            });
+
+            // Ronde 2: Pilihan 2
+            sisaR1.sort((a,b) => hitungSAK(b, b.pilihan2) - hitungSAK(a, a.pilihan2));
+            let sisaR2 = [];
+            sisaR1.forEach(s => {
+                if(sisaKuota[s.pilihan2] > 0) {
+                    s.penempatan = s.pilihan2 + " (Pil 2)";
+                    s.sakDisplay = hitungSAK(s, s.pilihan2).toFixed(2);
+                    sisaKuota[s.pilihan2]--;
+                } else { sisaR2.push(s); }
+            });
+
+            // Ronde 3: Pilihan 3
+            sisaR2.sort((a,b) => hitungSAK(b, b.pilihan3) - hitungSAK(a, a.pilihan3));
+            sisaR2.forEach(s => {
+                if(sisaKuota[s.pilihan3] > 0) {
+                    s.penempatan = s.pilihan3 + " (Pil 3)";
+                    s.sakDisplay = hitungSAK(s, s.pilihan3).toFixed(2);
+                    sisaKuota[s.pilihan3]--;
+                } else { 
+                    s.penempatan = "Cadangan"; 
+                    s.sakDisplay = hitungSAK(s, s.pilihan1).toFixed(2); 
+                }
+            });
+
+            let semuaProses = masterDatabaseNilai.filter(s => s.sudahPilih);
+            semuaProses.sort((a,b) => b.sakDisplay - a.sakDisplay); 
+
+            const tbody = document.getElementById('adminTabelHasil');
+            tbody.innerHTML = semuaProses.length === 0 ? '<tr><td colspan="6" class="text-center text-muted py-4">Belum ada data siswa yang tuntas mengikuti tes.</td></tr>' : '';
+
+            semuaProses.forEach((s, idx) => {
+                let bg = s.penempatan.includes("Cadangan") ? "bg-danger" : "bg-success";
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${s.nis}</b></td>
+                        <td><b>${s.nama}</b> <br><small class="text-muted">${s.kelas}</small></td>
+                        <td>${s.pilihan1} <br><small class="text-primary">SAK: ${hitungSAK(s, s.pilihan1).toFixed(1)}</small></td>
+                        <td>${s.pilihan2} <br><small class="text-primary">SAK: ${hitungSAK(s, s.pilihan2).toFixed(1)}</small></td>
+                        <td>${s.pilihan3} <br><small class="text-primary">SAK: ${hitungSAK(s, s.pilihan3).toFixed(1)}</small></td>
+                        <td><span class="badge ${bg}">${s.penempatan}</span></td>
+                    </tr>`;
+            });
+
+            const listKuota = document.getElementById('adminListKuota');
+            listKuota.innerHTML = '';
+            for(let p in kuotaPaket) {
+                listKuota.innerHTML += `<li class="list-group-item d-flex justify-content-between align-items-center"><span>${p}</span><span class="badge bg-dark rounded-pill">${sisaKuota[p]} / ${kuotaPaket[p]}</span></li>`;
+            }
+        }
+
+        function renderSiswaKuota() {
+            const list = document.getElementById('siswaListKuota');
+            list.innerHTML = '';
+            for(let p in kuotaPaket) { 
+                list.innerHTML += `<li class="list-group-item d-flex justify-content-between"><span>${p}</span><span class="badge bg-secondary">${kuotaPaket[p]} Kursi</span></li>`; 
+            }
+        }
+
+        function switchAdminTab(target) {
+            document.getElementById('btnMenuInput').classList.toggle('active', target === 'input');
+            document.getElementById('btnMenuHasil').classList.toggle('active', target === 'hasil');
+            document.getElementById('subAdminInput').classList.toggle('hidden-layout', target !== 'input');
+            document.getElementById('subAdminHasil').classList.toggle('hidden-layout', target !== 'hasil');
+            if(target === 'hasil') renderAdminHasilDanKuota();
+        }
+
+        function logout() {
+            userLogined = null;
+            document.getElementById('inputNis').value = '';
+            document.getElementById('inputToken').value = '';
+            document.getElementById('pageAdmin').classList.add('hidden-layout');
+            document.getElementById('pageSiswa').classList.add('hidden-layout');
+            document.getElementById('pageLogin').classList.remove('hidden-layout');
+            document.getElementById('formRiasec30Soal').reset();
+            document.getElementById('siswaPilihan2').value = "";
+            document.getElementById('siswaPilihan3').value = "";
+            ['r','i','a','s','e','c'].forEach(cat => {
+                for(let i=1; i<=5; i++) {
+                    let el = document.getElementById(`${cat}_q${i}_lbl`);
+                    if(el) { el.className = `badge badge-skor bg-secondary`; el.innerText = "Skor: 1"; }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
